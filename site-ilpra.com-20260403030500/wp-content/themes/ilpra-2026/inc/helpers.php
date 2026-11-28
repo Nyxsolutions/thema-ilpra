@@ -382,6 +382,25 @@ function ilpra_2026_render_footer_links_group(string $field_name): bool
 {
     $rows = ilpra_2026_get_footer_link_rows($field_name);
 
+    if ($field_name === 'footer_welcome_links') {
+        $has_newsletter = false;
+        foreach ($rows as $row) {
+            $link = is_array($row) ? ($row['link'] ?? []) : [];
+            $title = is_array($link) ? ($link['title'] ?? '') : '';
+            if (strcasecmp(trim((string) $title), 'newsletter') === 0) {
+                $has_newsletter = true;
+                break;
+            }
+        }
+        if (!$has_newsletter) {
+            $rows[] = ['link' => [
+                'title' => 'Newsletter',
+                'url' => home_url('/contact-us/#newsletter'),
+                'target' => '_self',
+            ]];
+        }
+    }
+
     if (empty($rows)) {
         return false;
     }
